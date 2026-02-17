@@ -18,7 +18,7 @@ export function calculateReadinessScore(
   if (skills.languages.length > 0) categoryCount++
   if (skills.web.length > 0) categoryCount++
   if (skills.data.length > 0) categoryCount++
-  if (skills.cloudDevOps.length > 0) categoryCount++
+  if (skills.cloud.length > 0) categoryCount++
   if (skills.testing.length > 0) categoryCount++
 
   score += Math.min(categoryCount * 5, 30)

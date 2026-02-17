@@ -2,8 +2,8 @@ import { useEffect, useState, useMemo } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
-import { getHistoryEntryById, getHistory, updateHistoryEntry } from '../services/historyService'
-import { getLastHistoryLoadWarning } from '../services/historyService'
+import { getHistoryEntryById, getHistory, updateHistoryEntry, getLastHistoryLoadWarning } from '../services/historyService'
+import type { AnalysisEntry } from '../services/analysisEntrySchema'
 import { getAllExtractedSkills } from '../services/skillExtraction'
 import { calculateLiveReadinessScore } from '../services/liveReadinessScore'
 import { inferCompanyIntel } from '../services/companyIntel'
@@ -16,15 +16,15 @@ import { ArrowLeft, Circle, Calendar, Building2, Briefcase, Target, Info } from 
 export default function Results() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
-  const [entry, setEntry] = useState<any>(null)
+  const [entry, setEntry] = useState<AnalysisEntry | null>(null)
   const [loading, setLoading] = useState(true)
   const [skillConfidenceMap, setSkillConfidenceMap] = useState<Record<string, 'know' | 'practice'>>({})
   const [loadWarning, setLoadWarning] = useState<string | null>(null)
 
   useEffect(() => {
     const id = searchParams.get('id')
-    let historyEntry: any = null
-    
+    let historyEntry: AnalysisEntry | null = null
+
     if (id) {
       historyEntry = getHistoryEntryById(id)
       if (!historyEntry) {
@@ -42,7 +42,7 @@ export default function Results() {
         return
       }
     }
-    
+
     if (historyEntry) {
       setEntry(historyEntry)
       // Initialize skill confidence map from entry
@@ -52,7 +52,7 @@ export default function Results() {
       } else {
         // Initialize all skills to 'practice' by default
         const allSkills: string[] = []
-        Object.values(historyEntry.extractedSkills).forEach(skills => {
+        Object.values(historyEntry.extractedSkills).forEach((skills: string[]) => {
           allSkills.push(...skills)
         })
         const defaultMap: Record<string, 'know' | 'practice'> = {}
@@ -69,7 +69,7 @@ export default function Results() {
       const roleName = historyEntry.role?.trim() || ''
       const contextText = `${roleName} ${historyEntry.jdText}`
 
-      let nextUpdates: Partial<HistoryEntry> = {}
+      const nextUpdates: Partial<AnalysisEntry> = {}
 
       const companyIntel =
         companyName && !historyEntry.companyIntel
@@ -85,31 +85,31 @@ export default function Results() {
           ? generateRoundMapping(historyEntry.extractedSkills, companyIntel)
           : historyEntry.roundMapping
 
-      if (!historyEntry.roundMapping) {
+      if (!historyEntry.roundMapping && roundMapping) {
         nextUpdates.roundMapping = roundMapping
       }
 
       if (Object.keys(nextUpdates).length > 0) {
         updateHistoryEntry(historyEntry.id, nextUpdates)
-        setEntry((prev) => (prev ? { ...prev, ...nextUpdates } : prev))
+        setEntry((prev: AnalysisEntry | null) => (prev ? { ...prev, ...nextUpdates } : prev))
       }
     }
     setLoadWarning(getLastHistoryLoadWarning())
     setLoading(false)
   }, [searchParams, navigate])
-  
+
   // Calculate live readiness score
   const liveScore = useMemo(() => {
     if (!entry) return 0
     const entryWithConfidence = { ...entry, skillConfidenceMap }
     return calculateLiveReadinessScore(entryWithConfidence)
   }, [entry, skillConfidenceMap])
-  
+
   // Handle skill confidence change
   const handleSkillConfidenceChange = (skill: string, confidence: 'know' | 'practice') => {
     const newMap = { ...skillConfidenceMap, [skill]: confidence }
     setSkillConfidenceMap(newMap)
-    
+
     // Update entry in localStorage
     if (entry) {
       const updatedEntry = { ...entry, skillConfidenceMap: newMap }
@@ -117,7 +117,7 @@ export default function Results() {
       setEntry(updatedEntry)
     }
   }
-  
+
   // Get weak skills (practice-marked)
   const weakSkills = useMemo(() => {
     if (!entry) return []

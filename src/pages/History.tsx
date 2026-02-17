@@ -4,7 +4,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { getHistory, deleteHistoryEntry, clearHistory, getLastHistoryLoadWarning } from '../services/historyService'
 import type { AnalysisEntry } from '../services/analysisEntrySchema'
-import { Calendar, Building2, Briefcase, Trash2, X, TrendingUp } from 'lucide-react'
+import { Calendar, Trash2, X, TrendingUp } from 'lucide-react'
 
 export default function History() {
   const navigate = useNavigate()

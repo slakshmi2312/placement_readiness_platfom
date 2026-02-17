@@ -1,4 +1,3 @@
-import React from 'react'
 import { Button } from '../ui/Button'
 import { Copy, Download } from 'lucide-react'
 import type { AnalysisEntry } from '../../services/analysisEntrySchema'

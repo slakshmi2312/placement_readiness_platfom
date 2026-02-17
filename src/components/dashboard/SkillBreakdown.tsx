@@ -1,4 +1,3 @@
-import React from 'react'
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from 'recharts'
 import { Card, CardHeader, CardTitle, CardContent } from '../ui/Card'
 

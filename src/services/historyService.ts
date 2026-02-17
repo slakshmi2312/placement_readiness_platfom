@@ -3,8 +3,8 @@
  */
 
 import { ExtractedSkills, applyNoSkillsDefault } from './skillExtraction'
-import { AnalysisOutput } from './analysisGenerator'
-import type { AnalysisEntry, ChecklistItemGroup, Plan7DayItem, RoundMappingItem } from './analysisEntrySchema'
+
+import type { AnalysisEntry, ChecklistItemGroup, Plan7DayItem, RoundMappingItem, RoundMapping } from './analysisEntrySchema'
 import { buildSkillConfidenceMapFromSkills, computeFinalScore } from './analysisEntrySchema'
 
 export interface CompanyIntel {
@@ -26,21 +26,7 @@ export interface RoundMapping {
   rounds: RoundMappingRound[]
 }
 
-export interface HistoryEntry {
-  id: string
-  createdAt: string
-  company: string
-  role: string
-  jdText: string
-  extractedSkills: ExtractedSkills
-  plan: AnalysisOutput['plan']
-  checklist: AnalysisOutput['checklists']
-  questions: string[]
-  readinessScore: number
-  skillConfidenceMap?: Record<string, 'know' | 'practice'>
-  companyIntel?: CompanyIntel
-  roundMapping?: any
-}
+
 
 const STORAGE_KEY = 'placement_readiness_history'
 
@@ -80,23 +66,41 @@ function normalizeToAnalysisEntry(raw: any): AnalysisEntry | null {
     })
 
     // Round mapping migration
-    let roundMapping: RoundMappingItem[] = []
-    if (Array.isArray(raw?.roundMapping)) {
-      // already new schema
-      roundMapping = raw.roundMapping
-        .filter((r: any) => r && typeof r.roundTitle === 'string' && Array.isArray(r.focusAreas))
-        .map((r: any) => ({
-          roundTitle: r.roundTitle,
-          focusAreas: r.focusAreas,
-          whyItMatters: typeof r.whyItMatters === 'string' ? r.whyItMatters : '',
-        }))
+    let roundMapping: RoundMapping | null = null
+    if (raw?.roundMapping && typeof raw.roundMapping === 'object' && 'sizeCategory' in raw.roundMapping && Array.isArray(raw.roundMapping.rounds)) {
+      // new schema with sizeCategory
+      roundMapping = {
+        sizeCategory: raw.roundMapping.sizeCategory === 'Mid-size' ? 'Mid-size' : raw.roundMapping.sizeCategory === 'Enterprise' ? 'Enterprise' : 'Startup',
+        rounds: raw.roundMapping.rounds
+          .filter((r: any) => r && typeof r.roundTitle === 'string' && Array.isArray(r.focusAreas))
+          .map((r: any) => ({
+            roundTitle: r.roundTitle,
+            focusAreas: r.focusAreas,
+            whyItMatters: typeof r.whyItMatters === 'string' ? r.whyItMatters : '',
+          })),
+      }
+    } else if (Array.isArray(raw?.roundMapping)) {
+      // array of rounds without sizeCategory wrapper
+      roundMapping = {
+        sizeCategory: 'Startup',
+        rounds: raw.roundMapping
+          .filter((r: any) => r && typeof r.roundTitle === 'string' && Array.isArray(r.focusAreas))
+          .map((r: any) => ({
+            roundTitle: r.roundTitle,
+            focusAreas: r.focusAreas,
+            whyItMatters: typeof r.whyItMatters === 'string' ? r.whyItMatters : '',
+          })),
+      }
     } else if (raw?.roundMapping?.rounds && Array.isArray(raw.roundMapping.rounds)) {
       // older mapping schema
-      roundMapping = raw.roundMapping.rounds.map((r: any) => ({
-        roundTitle: r.title || '',
-        focusAreas: typeof r.focus === 'string' ? r.focus.split('+').map((s: string) => s.trim()).filter(Boolean) : [],
-        whyItMatters: r.whyItMatters || '',
-      }))
+      roundMapping = {
+        sizeCategory: raw.roundMapping.sizeCategory === 'Mid-size' ? 'Mid-size' : raw.roundMapping.sizeCategory === 'Enterprise' ? 'Enterprise' : 'Startup',
+        rounds: raw.roundMapping.rounds.map((r: any) => ({
+          roundTitle: r.title || '',
+          focusAreas: typeof r.focus === 'string' ? r.focus.split('+').map((s: string) => s.trim()).filter(Boolean) : [],
+          whyItMatters: r.whyItMatters || '',
+        })),
+      }
     }
 
     // Checklist migration (store strings)
@@ -226,10 +230,10 @@ export function saveToHistory(entry: Omit<AnalysisEntry, 'id' | 'createdAt' | 'u
 
   const history = readAllEntries()
   history.unshift(historyEntry) // Add to beginning
-  
+
   // Keep only last 50 entries
   const limitedHistory = history.slice(0, 50)
-  
+
   localStorage.setItem(STORAGE_KEY, JSON.stringify(limitedHistory))
   return historyEntry
 }
@@ -253,7 +257,7 @@ export function clearHistory(): void {
   localStorage.removeItem(STORAGE_KEY)
 }
 
-export function updateHistoryEntry(id: string, updates: Partial<HistoryEntry>): void {
+export function updateHistoryEntry(id: string, updates: Partial<AnalysisEntry>): void {
   const history = getHistory()
   const index = history.findIndex(entry => entry.id === id)
   if (index !== -1) {

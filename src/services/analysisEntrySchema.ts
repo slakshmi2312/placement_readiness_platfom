@@ -19,6 +19,11 @@ export interface Plan7DayItem {
   tasks: string[]
 }
 
+export interface RoundMapping {
+  sizeCategory: 'Startup' | 'Mid-size' | 'Enterprise'
+  rounds: RoundMappingItem[]
+}
+
 export interface AnalysisEntry {
   id: string
   createdAt: string
@@ -27,7 +32,8 @@ export interface AnalysisEntry {
   role: string
   jdText: string
   extractedSkills: ExtractedSkills
-  roundMapping: RoundMappingItem[]
+  roundMapping: RoundMapping | null
+  companyIntel?: any
   checklist: ChecklistItemGroup[]
   plan7Days: Plan7DayItem[]
   questions: string[]

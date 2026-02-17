@@ -11,7 +11,6 @@ export default function PrpShip() {
   const state = useMemo(() => loadChecklistState(), [])
   const passed = countPassed(state)
   const total = TEST_ITEMS.length
-  const allPassed = isAllPassed(state)
   const shipping = useMemo(() => getShippingStatus(), [])
 
   return (
