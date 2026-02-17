@@ -1,0 +1,56 @@
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-sm) var(--spacing-lg);
+  border-bottom: 1px solid var(--color-border-default);
+  background-color: var(--color-background);
+  height: 64px;
+}
+
+.top-bar__left {
+  flex: 1;
+}
+
+.top-bar__project-name {
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+.top-bar__center {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+}
+
+.top-bar__progress {
+  font-size: 15px;
+  color: var(--color-text-secondary);
+}
+
+.top-bar__right {
+  flex: 1;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.top-bar__status {
+  font-size: 14px;
+  padding: 6px 12px;
+  border-radius: var(--border-radius-sm);
+  font-weight: 500;
+  border: 1px solid var(--color-border-default);
+  background-color: var(--color-background);
+  color: var(--color-text-secondary);
+}
+
+.top-bar__status--in-progress {
+  border-color: var(--color-status-warning);
+  color: var(--color-status-warning);
+}
+
+.top-bar__status--shipped {
+  border-color: var(--color-status-success);
+  color: var(--color-status-success);
+}

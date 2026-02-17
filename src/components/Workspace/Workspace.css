@@ -1,0 +1,5 @@
+.workspace {
+  flex: 0 0 70%;
+  padding: 0 var(--spacing-md) var(--spacing-lg) var(--spacing-lg);
+  overflow-y: auto;
+}
