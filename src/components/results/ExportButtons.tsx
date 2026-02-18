@@ -38,7 +38,7 @@ export default function ExportButtons({ entry }: ExportButtonsProps) {
     entry.checklist.forEach(round => {
       text += `${round.roundTitle}\n`
       text += '-'.repeat(50) + '\n'
-      round.items.forEach((item, idx) => {
+      round.items.forEach((item) => {
         text += `[ ] ${item}\n`
       })
       text += '\n'

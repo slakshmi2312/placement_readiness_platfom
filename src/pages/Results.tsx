@@ -330,7 +330,7 @@ export default function Results() {
                   Day {day.day}: {day.focus}
                 </h4>
                 <ul className="list-disc list-inside space-y-1 text-gray-700">
-                  {day.tasks.map((task, taskIdx) => (
+                  {day.tasks.map((task: string, taskIdx: number) => (
                     <li key={taskIdx}>{task}</li>
                   ))}
                 </ul>

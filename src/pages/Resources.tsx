@@ -54,7 +54,7 @@ export default function Resources() {
           jdText,
           extractedSkills,
           // strict schema fields
-          roundMapping: mapping.rounds,
+          roundMapping: mapping,
           checklist: analysis.checklists.map((g) => ({
             roundTitle: g.round,
             items: g.items.map((it) => it.text),

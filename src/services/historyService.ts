@@ -4,7 +4,7 @@
 
 import { ExtractedSkills, applyNoSkillsDefault } from './skillExtraction'
 
-import type { AnalysisEntry, ChecklistItemGroup, Plan7DayItem, RoundMappingItem, RoundMapping } from './analysisEntrySchema'
+import type { AnalysisEntry, ChecklistItemGroup, Plan7DayItem, RoundMapping } from './analysisEntrySchema'
 import { buildSkillConfidenceMapFromSkills, computeFinalScore } from './analysisEntrySchema'
 
 export interface CompanyIntel {
@@ -14,18 +14,6 @@ export interface CompanyIntel {
   typicalHiringFocus: string
   demoNote: string
 }
-
-export interface RoundMappingRound {
-  title: string
-  focus: string
-  whyItMatters: string
-}
-
-export interface RoundMapping {
-  sizeCategory: 'Startup' | 'Mid-size' | 'Enterprise'
-  rounds: RoundMappingRound[]
-}
-
 
 
 const STORAGE_KEY = 'placement_readiness_history'
